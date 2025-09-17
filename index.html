@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coder Attendance Calculator</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/feather-icons/dist/feather.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #ebf8ff 0%, #dbeafe 100%);
+    }
+    .card {
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      background-color: rgba(255, 255, 255, 0.75);
+      border-radius: 12px;
+      border: 1px solid rgba(191, 219, 254, 0.6);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+      transition: all 0.3s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -10px rgba(96, 165, 250, 0.6);
+    }
+    .btn-secondary {
+      background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+      transition: all 0.3s ease;
+    }
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px -10px rgba(147, 197, 253, 0.6);
+    }
+    .result-card {
+      background: rgba(255, 255, 255, 0.9);
+      border-left: 4px solid #3b82f6;
+    }
+    .fade-in {
+      animation: fadeIn 0.5s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div class="container mx-auto px-4 py-8 max-w-md sm:max-w-lg md:max-w-2xl lg:max-w-3xl">
+    <div class="text-center mb-8">
+      <h1 class="text-2xl sm:text-3xl font-bold text-blue-500 mb-2">Coder Attendance Calculator</h1>
+      <p class="text-gray-600 text-sm sm:text-base">Track and analyze your attendance metrics</p>
+    </div>
+
+    <!-- Buttons -->
+    <div class="flex flex-col sm:flex-row justify-center gap-4 mb-8">
+      <button id="ciyBtn" class="btn-primary flex items-center justify-center px-6 py-2 text-white rounded-lg font-medium shadow w-full sm:w-auto">
+        <i data-feather="code" class="mr-2"></i> CIY Club
+      </button>
+      <button id="otherBtn" class="btn-secondary flex items-center justify-center px-6 py-2 text-white rounded-lg font-medium shadow w-full sm:w-auto">
+        <i data-feather="book" class="mr-2"></i> Other Schools
+      </button>
+    </div>
+
+    <!-- CIY Club Form -->
+    <div id="ciyForm" class="hidden bg-white p-6 rounded-lg shadow mb-6">
+      <h2 class="text-lg sm:text-xl font-semibold text-gray-800 mb-4">
+        <i data-feather="code" class="mr-2 text-blue-600"></i> CIY Club Dashboard
+      </h2>
+      <form id="ciyCalculator" class="space-y-4">
+        <div>
+          <label for="ciyName" class="block text-gray-700 mb-1">Coder's Name</label>
+          <input type="text" id="ciyName" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-300 focus:border-blue-300">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="ciyAttended" class="block text-gray-700 mb-1">Sessions Attended</label>
+            <input type="number" id="ciyAttended" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-300 focus:border-blue-300">
+          </div>
+          <div>
+            <label for="ciyTotal" class="block text-gray-700 mb-1">Ideal Total Sessions</label>
+            <input type="number" id="ciyTotal" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-300 focus:border-blue-300">
+          </div>
+        </div>
+        <button type="button" onclick="calculateCIY()" class="btn-primary w-full py-2 text-white rounded-md font-medium mt-2 flex items-center justify-center">
+          Calculate <i data-feather="bar-chart-2" class="ml-2"></i>
+        </button>
+      </form>
+
+      <div id="ciyResults" class="mt-6 hidden space-y-3 fade-in">
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Results for <span id="ciyNameResult" class="text-blue-600"></span></h3>
+
+        <div class="bg-blue-50 p-4 rounded-md flex items-center">
+          <i data-feather="percent" class="text-blue-500 mr-2"></i>
+          <p class="text-gray-700"><span class="font-medium">Attendance Percentage:</span> <span id="ciyPercentage"></span>%</p>
+        </div>
+
+        <div class="bg-blue-50 p-4 rounded-md flex items-center">
+          <i data-feather="clock" class="text-blue-500 mr-2"></i>
+          <p class="text-gray-700"><span class="font-medium">Total Hours Attended:</span> <span id="ciyTotalHours"></span> hours</p>
+        </div>
+
+        <div class="bg-blue-50 p-4 rounded-md">
+          <p class="flex items-center text-gray-700"><i data-feather="trending-up" class="text-blue-500 mr-2"></i><span class="font-medium">Hours Progress:</span> <span id="ciyHours"></span> hours attended (missing <span id="ciyMissingHours"></span> hours)</p>
+          <p class="flex items-center text-gray-700 mt-1"><i data-feather="target" class="text-blue-500 mr-2"></i><span class="font-medium">Expected:</span> <span id="ciyExpectedHours"></span> hours (<span id="ciyActualExpected"></span>%)</p>
+        </div>
+
+        <div class="bg-blue-50 p-4 rounded-md flex items-center">
+          <i data-feather="award" class="text-blue-500 mr-2"></i>
+          <p class="text-gray-700"><span class="font-medium">Coder Tenure:</span> <span id="ciyTenure"></span></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Other School Form -->
+    <div id="otherForm" class="hidden bg-white p-6 rounded-lg shadow mb-6">
+      <h2 class="text-lg sm:text-xl font-semibold text-gray-800 mb-4">
+        <i data-feather="book" class="mr-2 text-blue-600"></i> Other School Dashboard
+      </h2>
+      <form id="otherCalculator" class="space-y-4">
+        <div>
+          <label for="otherName" class="block text-gray-700 mb-1">Coder's Name</label>
+          <input type="text" id="otherName" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-300 focus:border-blue-300">
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="otherAttended" class="block text-gray-700 mb-1">Sessions Attended</label>
+            <input type="number" id="otherAttended" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-300 focus:border-blue-300">
+          </div>
+          <div>
+            <label for="otherTotal" class="block text-gray-700 mb-1">Ideal Total Sessions</label>
+            <input type="number" id="otherTotal" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-300 focus:border-blue-300">
+          </div>
+        </div>
+        <button type="button" onclick="calculateOther()" class="btn-secondary w-full py-2 text-white rounded-md font-medium mt-2 flex items-center justify-center">
+          Calculate <i data-feather="bar-chart-2" class="ml-2"></i>
+        </button>
+      </form>
+
+      <div id="otherResults" class="mt-6 hidden space-y-3 fade-in">
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">Results for <span id="otherNameResult" class="text-blue-600"></span></h3>
+
+        <div class="bg-blue-50 p-4 rounded-md flex items-center">
+          <i data-feather="percent" class="text-blue-500 mr-2"></i>
+          <p class="text-gray-700"><span class="font-medium">Attendance Percentage:</span> <span id="otherPercentage"></span>%</p>
+        </div>
+
+        <div class="bg-blue-50 p-4 rounded-md flex items-center">
+          <i data-feather="clock" class="text-blue-500 mr-2"></i>
+          <p class="text-gray-700"><span class="font-medium">Total Hours Attended:</span> <span id="otherTotalHours"></span> hours</p>
+        </div>
+
+        <div class="bg-blue-50 p-4 rounded-md">
+          <p class="flex items-center text-gray-700"><i data-feather="trending-up" class="text-blue-500 mr-2"></i><span class="font-medium">Hours Progress:</span> <span id="otherHours"></span> hours attended (missing <span id="otherMissingHours"></span> hours)</p>
+          <p class="flex items-center text-gray-700 mt-1"><i data-feather="target" class="text-blue-500 mr-2"></i><span class="font-medium">Expected:</span> <span id="otherExpectedHours"></span> hours (<span id="otherActualExpected"></span>%)</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center text-gray-500 text-sm mt-8">
+      <p>Made with <i data-feather="heart" class="inline text-blue-400 w-4 h-4"></i> for the coaches</p>
+    </div>
+  </div>
+
+  <script>
+    feather.replace();
+
+    //toggle between forms
+    document.getElementById('ciyBtn').addEventListener('click', function() {
+      document.getElementById('ciyForm').classList.remove('hidden');
+      document.getElementById('otherForm').classList.add('hidden');
+      document.getElementById('ciyResults').classList.add('hidden');
+    });
+
+    document.getElementById('otherBtn').addEventListener('click', function() {
+      document.getElementById('otherForm').classList.remove('hidden');
+      document.getElementById('ciyForm').classList.add('hidden');
+      document.getElementById('otherResults').classList.add('hidden');
+    });
+
+    //vlub calculations
+    function calculateCIY() {
+      const name = document.getElementById('ciyName').value;
+      const attended = parseFloat(document.getElementById('ciyAttended').value);
+      const total = parseFloat(document.getElementById('ciyTotal').value);
+
+      if (isNaN(attended) || isNaN(total) || total === 0) {
+        alert('Please enter valid numbers for sessions attended and total sessions');
+        return;
+      }
+
+      const percentage = ((attended / total) * 100).toFixed(2);
+      const hours = (attended * 1.5).toFixed(2);
+      const expectedHours = (total * 1.5).toFixed(2);
+      const actualExpected = ((attended * 1.5) / (total * 1.5) * 100).toFixed(2);
+      const missingHours = ((total * 1.5) - (attended * 1.5)).toFixed(2);
+
+      let tenure = "";
+      if (attended > 0) {
+        if (attended < 24) tenure = "Under 6 months";
+        else if (attended < 48) tenure = "Over 6 months";
+        else if (attended < 72) tenure = "Over 1 year";
+        else if (attended < 96) tenure = "Over 1.5 years";
+        else if (attended < 120) tenure = "Over 2 years";
+        else if (attended < 144) tenure = "Over 2.5 years";
+        else if (attended < 168) tenure = "Over 3 years";
+        else if (attended < 192) tenure = "Over 3.5 years";
+        else if (attended < 216) tenure = "Over 4 years";
+        else if (attended < 240) tenure = "Over 4.5 years";
+        else tenure = "Over 5 years";
+      }
+
+      document.getElementById('ciyNameResult').textContent = name;
+      document.getElementById('ciyPercentage').textContent = percentage;
+      document.getElementById('ciyTotalHours').textContent = hours;
+      document.getElementById('ciyHours').textContent = hours;
+      document.getElementById('ciyExpectedHours').textContent = expectedHours;
+      document.getElementById('ciyActualExpected').textContent = actualExpected;
+      document.getElementById('ciyMissingHours').textContent = missingHours;
+      document.getElementById('ciyTenure').textContent = tenure;
+
+      document.getElementById('ciyResults').classList.remove('hidden');
+      feather.replace();
+    }
+
+    //other school calculations
+    function calculateOther() {
+      const name = document.getElementById('otherName').value;
+      const attended = parseFloat(document.getElementById('otherAttended').value);
+      const total = parseFloat(document.getElementById('otherTotal').value);
+
+      if (isNaN(attended) || isNaN(total) || total === 0) {
+        alert('Please enter valid numbers for sessions attended and total sessions');
+        return;
+      }
+
+      const percentage = ((attended / total) * 100).toFixed(2);
+      const hours = (attended * 1.0).toFixed(2);
+      const expectedHours = (total * 1.0).toFixed(2);
+      const actualExpected = ((attended * 1.0) / (total * 1.0) * 100).toFixed(2);
+      const missingHours = ((total * 1.0) - (attended * 1.0)).toFixed(2);
+
+      document.getElementById('otherNameResult').textContent = name;
+      document.getElementById('otherPercentage').textContent = percentage;
+      document.getElementById('otherTotalHours').textContent = hours;
+      document.getElementById('otherHours').textContent = hours;
+      document.getElementById('otherExpectedHours').textContent = expectedHours;
+      document.getElementById('otherActualExpected').textContent = actualExpected;
+      document.getElementById('otherMissingHours').textContent = missingHours;
+
+      document.getElementById('otherResults').classList.remove('hidden');
+      feather.replace();
+    }
+  </script>
+</body>
+</html>
